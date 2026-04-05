@@ -1,0 +1,68 @@
+:host {
+  display: block;
+}
+
+.auth-page {
+  min-height: calc(100vh - 120px);
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  border: 1px solid #e6e8ee;
+  border-radius: 16px;
+  padding: 1.5rem;
+  background: #fff;
+}
+
+header h1 {
+  margin: 0;
+}
+
+header p {
+  margin: 0.5rem 0 1.25rem;
+  color: #5f6470;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+input {
+  border: 1px solid #d3d8e3;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+}
+
+small {
+  color: #b32525;
+}
+
+.error {
+  color: #b32525;
+  margin-bottom: 0.75rem;
+}
+
+.btn-primary {
+  min-height: 44px;
+}
+
+.switch-link {
+  margin-top: 1rem;
+  color: #5f6470;
+}
+
+.switch-link a {
+  color: #dd0741;
+  text-decoration: none;
+}

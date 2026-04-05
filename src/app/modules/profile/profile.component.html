@@ -1,0 +1,226 @@
+<div *ngIf="state.currentUser() as user">
+  <main class="page">
+    <article class="profile-card" [class.profile-card--authorized]="state.isProfileComplete(user)" aria-labelledby="profile-heading">
+      <button type="button" class="profile-card__close" aria-label="Close" routerLink="/">
+        <img src="/assets/icons/icon-close.svg" alt="" width="24" height="24" />
+      </button>
+
+      <div class="profile-card__main">
+        <div class="profile-card__intro">
+          <h1 id="profile-heading" class="profile-card__title">Profile</h1>
+          <div class="profile-card__user">
+            <img
+              class="profile-card__avatar profile-card__avatar--img"
+              [src]="avatarPreview() || state.getProfileAvatar(user)"
+              alt=""
+              width="56"
+              height="56"
+            />
+            <div class="profile-card__user-text">
+              <p class="profile-card__username">{{ user.profile.fullName }}</p>
+              <p
+                class="profile-card__status"
+                [class.profile-card__status--success]="state.isProfileComplete(user)"
+                [class.profile-card__status--warning]="!state.isProfileComplete(user)"
+              >
+                {{ state.isProfileComplete(user) ? 'Profile is Complete' : 'Incomplete Profile' }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form class="profile-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <div class="profile-form__fields">
+            <div class="field field--fill">
+              <label class="field__label" for="full-name">Full Name</label>
+              <div class="field__control field__control--fill" [class.field__control--validated]="state.isProfileComplete(user)">
+                <input
+                  id="full-name"
+                  class="field__input"
+                  type="text"
+                  formControlName="fullName"
+                  autocomplete="name"
+                />
+                <span class="field__icon" aria-hidden="true">
+                  <img src="/assets/icons/icon-pencil.svg" alt="" width="22" height="22" />
+                </span>
+              </div>
+              <small class="field-error" *ngIf="form.controls.fullName.touched && form.controls.fullName.invalid">
+                Full name must be at least 3 characters.
+              </small>
+            </div>
+
+            <div class="field field--fill">
+              <label class="field__label" for="email">Email</label>
+              <div class="field__control field__control--fill field__control--disabled" [class.field__control--validated]="state.isProfileComplete(user)">
+                <input
+                  id="email"
+                  class="field__input field__input--left"
+                  type="email"
+                  [value]="user.email"
+                  disabled
+                  autocomplete="email"
+                />
+                <span class="field__icon" aria-hidden="true">
+                  <img src="/assets/icons/icon-check.svg" alt="" width="22" height="22" />
+                </span>
+              </div>
+            </div>
+
+            <div class="profile-form__row">
+              <div class="field field--mobile">
+                <label class="field__label" for="mobile">Mobile Number</label>
+                <div class="field__control field__control--outline">
+                  <div class="field__phone">
+                    <span class="field__phone-prefix">+995</span>
+                    <span class="field__phone-divider" aria-hidden="true"></span>
+                  </div>
+                  <input
+                    id="mobile"
+                    class="field__input field__input--phone"
+                    type="text"
+                    formControlName="mobileNumber"
+                    placeholder="5XX XXX XXX"
+                    inputmode="tel"
+                  />
+                  <span class="field__icon" aria-hidden="true">
+                    <img src="/assets/icons/icon-check.svg" alt="" width="22" height="22" />
+                  </span>
+                </div>
+                <small class="field-error" *ngIf="form.controls.mobileNumber.touched && form.controls.mobileNumber.invalid">
+                  Enter a valid Georgian mobile number.
+                </small>
+              </div>
+
+              <div class="field field--age">
+                <label class="field__label" for="age">Age</label>
+                <div class="field__control field__control--outline">
+                  <input
+                    id="age"
+                    class="field__input field__input--center-value"
+                    type="number"
+                    formControlName="age"
+                    min="16"
+                    max="120"
+                    inputmode="numeric"
+                  />
+                  <span class="field__icon" aria-hidden="true">
+                    <img src="/assets/icons/icon-arrow.svg" alt="" width="22" height="22" />
+                  </span>
+                </div>
+                <small class="field-error" *ngIf="form.controls.age.touched && form.controls.age.invalid">
+                  Age must be between 16 and 120.
+                </small>
+              </div>
+            </div>
+
+            <div class="field field--upload-block">
+              <span class="field__label" id="upload-label">Upload Avatar</span>
+              <label class="upload-zone">
+                <input
+                  class="upload-zone__input"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp"
+                  aria-labelledby="upload-label"
+                  (change)="onAvatarUpload($event)"
+                />
+                <span class="upload-zone__icon" aria-hidden="true">
+                  <img src="/assets/icons/icon-upload.svg" alt="" width="34" height="34" />
+                </span>
+                <span class="upload-zone__title">Drag and drop or Upload file</span>
+                <span class="upload-zone__hint">JPG, PNG or WebP</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="cta-button" [disabled]="form.invalid">Update Profile</button>
+        </form>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__in">
+      <div class="footer__top">
+        <div class="footer__row">
+          <div class="footer__brand">
+            <div class="footer__mark">
+              <div class="footer__logo">
+                <img src="/assets/landing/footer-logo.svg" alt="Bootcamp footer logo" width="19" height="19" />
+              </div>
+              <span class="footer__name">Bootcamp</span>
+            </div>
+            <p class="footer__tag">
+              Your learning journey starts here! Browse courses to get started.
+            </p>
+            <div class="footer__social" aria-label="Social">
+              <a href="#" aria-label="Facebook">
+                <svg width="12" height="19" viewBox="0 0 12 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3.78 18.5V10.16H0.84V6.98H3.78V4.76C3.78 1.54 5.64 0 8.46 0C9.8 0 10.94 0.1 11.28 0.14V2.9H9.38C7.96 2.9 7.68 3.58 7.68 4.6V6.98H11.18L10.74 10.16H7.68V18.5" fill="currentColor"/>
+                </svg>
+              </a>
+              <a href="#" aria-label="Twitter / X">
+                <svg width="19" height="15" viewBox="0 0 19 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M18.24 1.76c-.64.42-1.35.7-2.08.84A3.63 3.63 0 0017.74.34a7.28 7.28 0 01-2.32.88A3.62 3.62 0 0012.62 0c-2 0-3.64 1.64-3.64 3.66 0 .3.04.58.1.86-3.02-.15-5.7-1.6-7.5-3.8a3.66 3.66 0 00-.5 1.84c0 1.27.64 2.4 1.62 3.06A3.6 3.6 0 01.74 5.1v.04c0 1.78 1.26 3.26 2.92 3.6-.3.08-.62.14-.94.14-.23 0-.46-.02-.68-.08.46 1.44 1.8 2.5 3.38 2.52A7.26 7.26 0 010 13.3c1.48.94 3.24 1.5 5.12 1.5 6.14 0 9.5-5.08 9.5-9.48l-.01-.44a6.8 6.8 0 001.7-1.8" fill="currentColor"/>
+                </svg>
+              </a>
+              <a href="#" aria-label="Instagram">
+                <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="1" y="1" width="17" height="17" rx="4" stroke="currentColor" stroke-width="1.5"/>
+                  <circle cx="9.5" cy="9.5" r="4" stroke="currentColor" stroke-width="1.5"/>
+                  <circle cx="14" cy="5" r="1.2" fill="currentColor"/>
+                </svg>
+              </a>
+              <a href="#" aria-label="LinkedIn">
+                <svg width="19" height="18" viewBox="0 0 19 18" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M4.2 2.1A2.1 2.1 0 102.1 4.2 2.1 2.1 0 004.2 2.1zM.5 17h3.7V7.4H.5V17zM7.4 7.4h3.5v1.4h.1c.5-1 1.7-2.1 3.4-2.1 3.6 0 4.3 2.4 4.3 5.4V17h-3.7v-4.6c0-1.1 0-2.5-1.5-2.5s-1.8 1.1-1.8 2.3V17H7.4V7.4z"/>
+                </svg>
+              </a>
+              <a href="#" aria-label="YouTube">
+                <svg width="21" height="15" viewBox="0 0 21 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M19.8 2.34c.22.82.22 2.54.22 2.54s0 1.72-.22 2.54c-.12.46-.48.8-.94.92C17.6 9 10.5 9 10.5 9S3.4 9 1.64 8.34a1.08 1.08 0 01-.94-.92C.48 6.6.48 4.88.48 4.88s0-1.72.22-2.54A1.07 1.07 0 011.64.42C3.4-.24 10.5-.24 10.5-.24s7.1 0 8.86.66c.46.14.82.48.94.92zm-12.8 4.06l5.2 3-5.2 3V6.4z" fill="currentColor"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="footer__cols">
+            <div class="footer-col">
+              <h3>Explore</h3>
+              <ul>
+                <li><a routerLink="/catalog">Browse Courses</a></li>
+                <li><a routerLink="/">Dashboard</a></li>
+              </ul>
+            </div>
+            <div class="footer-col">
+              <h3>Account</h3>
+              <ul>
+                <li><a routerLink="/profile">Profile</a></li>
+              </ul>
+            </div>
+            <div class="footer-col footer-col--contact">
+              <h3>Contact</h3>
+              <ul>
+                <li><a href="mailto:hello@redberry.ge">hello@redberry.ge</a></li>
+                <li><a href="tel:+995000000000">+995 000 00 00 00</a></li>
+                <li><a href="#">Support</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer__bottom">
+          <span>Copyright © 2026 Redberry International</span>
+          <span>All Rights Reserved | Terms and Conditions | Privacy Policy</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <p class="figma-note">
+    Design source:
+    <a href="https://www.figma.com/design/iiROqSOgV7dlVlgqEoxk09/Redberry-bootcamp?node-id=1154-8618" target="_blank" rel="noopener noreferrer">
+      Redberry Bootcamp XI — prototype
+    </a>
+  </p>
+</div>

@@ -1,0 +1,633 @@
+<div class="cd-page" *ngIf="course() as item">
+  <main class="cd-main">
+    <div class="cd-top-notice" *ngIf="topNotice() as notice" role="status" aria-live="polite">{{ notice }}</div>
+    <div class="cd-layout">
+
+      <!-- PRIMARY COLUMN -->
+      <div class="cd-primary">
+
+        <div class="cd-head">
+          <nav class="cd-bc" aria-label="Breadcrumb">
+            <a class="cd-bc__link" routerLink="/">Home</a>
+            <svg class="cd-bc__chev" viewBox="0 0 12 24" fill="none" aria-hidden="true">
+              <path d="M4.5 7L8.5 12L4.5 17" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <a class="cd-bc__link" routerLink="/catalog">Browse</a>
+            <svg class="cd-bc__chev" viewBox="0 0 12 24" fill="none" aria-hidden="true">
+              <path d="M4.5 7L8.5 12L4.5 17" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="cd-bc__current">{{ item.category }}</span>
+          </nav>
+          <h1 class="cd-page-title">{{ item.title }}</h1>
+        </div>
+
+        <section class="cd-hero" aria-label="Course overview">
+          <div class="cd-hero__img-wrap">
+            <img class="cd-hero__img" [src]="item.image" [alt]="item.title" />
+          </div>
+          <div class="cd-hero__meta">
+            <div class="cd-hero__row">
+              <div class="cd-hero__pills">
+                <span class="cd-hero__pill">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2" stroke="#525252" stroke-width="1.5"/>
+                    <path d="M3 9.5H21" stroke="#525252" stroke-width="1.5"/>
+                    <path d="M8 3V5M16 3V5" stroke="#525252" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  {{ item.durationWeeks }} Weeks
+                </span>
+                <span class="cd-hero__pill">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke="#525252" stroke-width="1.5"/>
+                    <path d="M12 7V12L15 14" stroke="#525252" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  {{ item.durationWeeks * 10 }} Hours
+                </span>
+              </div>
+              <div class="cd-hero__rating">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M9 1.5L11.2 6.2L16.2 6.9L12.6 10.4L13.5 15.4L9 12.8L4.5 15.4L5.4 10.4L1.8 6.9L6.8 6.2L9 1.5Z" fill="#F4A316"/>
+                </svg>
+                <span class="cd-hero__rating-num">{{ ratingFromPopularity(item.popularity) }}</span>
+              </div>
+            </div>
+            <div class="cd-hero__chip">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 6H20V18H4V6Z" stroke="#666666" stroke-width="1.5"/>
+                <path d="M8 10H16" stroke="#666666" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              {{ item.category }}
+            </div>
+          </div>
+        </section>
+
+        <section class="cd-body" aria-labelledby="cd-desc-heading">
+          <div class="cd-instructor">
+            <img *ngIf="item.instructor.avatar" class="cd-instructor__avatar" [src]="item.instructor.avatar" [alt]="item.instructor.name" />
+            <span *ngIf="!item.instructor.avatar" class="cd-instructor__avatar cd-instructor__avatar--empty" role="img" aria-label=""></span>
+            <span class="cd-instructor__name">{{ item.instructor.name }}</span>
+          </div>
+          <div class="cd-desc">
+            <h2 id="cd-desc-heading" class="cd-desc__title">Course Description</h2>
+            <p class="cd-desc__text">{{ item.description }}</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- SIDEBAR -->
+      <aside class="cd-sidebar" aria-label="Enrollment and schedule">
+
+        <!-- NOT AUTHORIZED + NOT ENROLLED -->
+        <ng-container *ngIf="!state.isAuthorized() && !enrollment()">
+          <div class="cd-card cd-sched">
+            <div class="cd-sched__section">
+              <div class="cd-sched__head">
+                <div class="cd-sched__head-left">
+                  <svg class="cd-sched__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M12 8V12L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <h2 class="cd-sched__title">Weekly Schedule</h2>
+                </div>
+              </div>
+              <div class="cd-sched__days">
+                <span
+                  class="cd-day-chip"
+                  *ngFor="let sch of item.schedules; let i = index"
+                  [class.cd-day-chip--muted]="i !== 0"
+                >{{ weeklyShortLabel(sch.label) }}</span>
+              </div>
+            </div>
+            <div class="cd-sched__section">
+              <div class="cd-sched__sub">
+                <svg class="cd-sched__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="#8A8A8A" stroke-width="1.5"/>
+                  <path d="M12 8V12L14 14" stroke="#8A8A8A" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <h3 class="cd-sched__sub-title">Time Slot</h3>
+              </div>
+            </div>
+            <div class="cd-sched__section">
+              <div class="cd-sched__sub">
+                <svg class="cd-sched__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 8H18V16H6V8Z" stroke="#8A8A8A" stroke-width="1.5"/>
+                </svg>
+                <h3 class="cd-sched__sub-title">Session Type</h3>
+              </div>
+            </div>
+            <div class="cd-sched__price">
+              <div class="cd-price__total-row">
+                <p class="cd-price__label">Total Price</p>
+                <p class="cd-price__amount">${{ item.basePrice }}</p>
+              </div>
+              <div class="cd-price__rows">
+                <div class="cd-price__row">
+                  <span>Base Price</span>
+                  <span>+ $0</span>
+                </div>
+                <div class="cd-price__row">
+                  <span>Session Type</span>
+                  <span>+ $0</span>
+                </div>
+              </div>
+              <button type="button" class="cd-enroll-btn" disabled aria-disabled="true">Enroll Now</button>
+            </div>
+          </div>
+
+          <div class="cd-auth-banner">
+            <div class="cd-auth-banner__text">
+              <p class="cd-auth-banner__title">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 9V13M12 17H12.01M21 12C21 16.97 16.97 21 12 21C7.03 21 3 16.97 3 12C3 7.03 7.03 3 12 3C16.97 3 21 7.03 21 12Z" stroke="#292929" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                Authentication Required
+              </p>
+              <p class="cd-auth-banner__body">
+                You need to sign in to your profile before enrolling in this course.
+              </p>
+            </div>
+            <button type="button" class="cd-auth-banner__btn" (click)="openLogin()">
+              Sign In
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </ng-container>
+
+        <!-- AUTHORIZED + PROFILE INCOMPLETE + NOT ENROLLED -->
+        <ng-container *ngIf="state.isAuthorized() && !state.isProfileComplete() && !enrollment()">
+          <div class="cd-card cd-sched">
+            <div class="cd-sched__section">
+              <div class="cd-sched__head">
+                <div class="cd-sched__head-left">
+                  <svg class="cd-sched__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M12 8V12L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <h2 class="cd-sched__title">Weekly Schedule</h2>
+                </div>
+              </div>
+              <div class="cd-sched__days">
+                <span
+                  class="cd-day-chip"
+                  *ngFor="let sch of item.schedules; let i = index"
+                  [class.cd-day-chip--muted]="i !== 0"
+                >{{ weeklyShortLabel(sch.label) }}</span>
+              </div>
+            </div>
+            <div class="cd-sched__section">
+              <div class="cd-sched__sub">
+                <svg class="cd-sched__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="#8A8A8A" stroke-width="1.5"/>
+                  <path d="M12 8V12L14 14" stroke="#8A8A8A" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <h3 class="cd-sched__sub-title">Time Slot</h3>
+              </div>
+            </div>
+            <div class="cd-sched__section">
+              <div class="cd-sched__sub">
+                <svg class="cd-sched__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 8H18V16H6V8Z" stroke="#8A8A8A" stroke-width="1.5"/>
+                </svg>
+                <h3 class="cd-sched__sub-title">Session Type</h3>
+              </div>
+            </div>
+            <div class="cd-sched__price">
+              <div class="cd-price__total-row">
+                <p class="cd-price__label">Total Price</p>
+                <p class="cd-price__amount">${{ item.basePrice }}</p>
+              </div>
+              <div class="cd-price__rows">
+                <div class="cd-price__row">
+                  <span>Base Price</span>
+                  <span>+ $0</span>
+                </div>
+                <div class="cd-price__row">
+                  <span>Session Type</span>
+                  <span>+ $0</span>
+                </div>
+              </div>
+              <button type="button" class="cd-enroll-btn" disabled aria-disabled="true">Enroll Now</button>
+            </div>
+          </div>
+
+          <div class="cd-profile-banner">
+            <div class="cd-profile-banner__inner">
+              <p class="cd-profile-banner__title">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 9V13M12 17H12.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" stroke="#292929" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Complete Your Profile
+              </p>
+              <p class="cd-profile-banner__body">
+                You need to fill in your profile details before enrolling in this course.
+              </p>
+            </div>
+            <a class="cd-profile-banner__btn" routerLink="/profile">
+              Complete
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </ng-container>
+
+        <!-- AUTHORIZED + PROFILE COMPLETE + NOT ENROLLED: interactive schedule form -->
+        <aside class="schedule" *ngIf="state.isAuthorized() && state.isProfileComplete() && !enrollment()" aria-label="Enrollment schedule">
+          <h2 class="visually-hidden">Schedule and pricing</h2>
+
+          <section class="block" aria-labelledby="weekly-heading">
+            <header class="section-header">
+              <div class="section-header__left">
+                <img class="icon--step" src="/assets/icons/icon-one.svg" width="28" height="28" alt="" />
+                <h3 id="weekly-heading" class="heading-3">Select Weekly Schedule</h3>
+              </div>
+              <img class="icon--chevron" src="/assets/icons/icon-arrow.svg" width="16" height="16" alt="" />
+            </header>
+            <div class="weeks">
+              <div class="weeks__row">
+                <button
+                  type="button"
+                  class="week-pill"
+                  *ngFor="let week of item.schedules"
+                  [class.active]="selectedSchedule()?.id === week.id"
+                  [disabled]="scheduleLoading()"
+                  (click)="onScheduleChange(week.id)"
+                >
+                  <p class="heading-5">{{ weeklyShortLabel(week.label) }}</p>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="block" aria-labelledby="time-slot-heading">
+            <header class="section-header">
+              <div class="section-header__left">
+                <img class="icon--step" src="/assets/icons/icon-two.svg" width="28" height="28" alt="" />
+                <h3 id="time-slot-heading" class="heading-3">Time Slot</h3>
+              </div>
+              <img class="icon--chevron" src="/assets/icons/icon-arrow.svg" width="16" height="16" alt="" />
+            </header>
+            <div *ngIf="selectedSchedule(); else selectWeeklyHint">
+              <p class="hint" *ngIf="scheduleLoading()">Loading available time slots...</p>
+              <p class="hint" *ngIf="!scheduleLoading() && scheduleLoadError() as error">{{ error }}</p>
+              <div class="time-slots" *ngIf="!scheduleLoading() && !scheduleLoadError() && selectedSchedule()?.timeSlots?.length">
+                <button
+                  type="button"
+                  class="time-slot"
+                  *ngFor="let slot of selectedSchedule()?.timeSlots"
+                  [class.active]="selectedTimeSlot()?.id === slot.id"
+                  [disabled]="sessionLoading()"
+                  (click)="onTimeSlotChange(slot.id)"
+                >
+                  <div class="time-slot__row">
+                    <img class="icon--step-sm" [src]="timeSlotIcon(slot.label)" width="26" height="26" alt="" />
+                    <div class="time-slot__text">
+                      <span class="text-xs">{{ timeSlotTitle(slot.label) }}</span>
+                      <span class="text-micro-xs">{{ timeSlotRange(slot.label) }}</span>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="block" aria-labelledby="session-type-heading">
+            <header class="section-header">
+              <div class="section-header__left">
+                <img class="icon--step" src="/assets/icons/icon-three.svg" width="28" height="28" alt="" />
+                <h3 id="session-type-heading" class="heading-3">Session Type</h3>
+              </div>
+              <img class="icon--chevron" src="/assets/icons/icon-arrow.svg" width="16" height="16" alt="" />
+            </header>
+            <div *ngIf="selectedTimeSlot(); else selectTimeHint">
+              <p class="hint" *ngIf="sessionLoading()">Loading available session types...</p>
+              <p class="hint" *ngIf="!sessionLoading() && sessionLoadError() as error">{{ error }}</p>
+              <div class="sessions-row" *ngIf="!sessionLoading() && !sessionLoadError() && selectedTimeSlot()?.sessionTypes?.length">
+              <div class="session" *ngFor="let option of selectedTimeSlot()?.sessionTypes">
+                <button
+                  type="button"
+                  class="session__box"
+                  [disabled]="option.seats === 0"
+                  [class.active]="selectedSessionType()?.type === option.type"
+                  (click)="onSessionTypeChange(option)"
+                >
+                  <img class="icon--step-sm" [src]="sessionTypeIcon(option.type)" width="26" height="26" alt="" />
+                  <div class="session__stack">
+                    <div class="session__block">
+                      <p class="session__mode">{{ option.type }}</p>
+                      <div class="session__loc" *ngIf="option.location">
+                        <img class="icon--pin" src="/assets/icons/icon-mappin.svg" width="12" height="12" alt="" />
+                        <span>{{ option.location }}</span>
+                      </div>
+                    </div>
+                    <p class="session__meta">{{ option.modifier ? '+ $' + option.modifier : 'Included' }}</p>
+                  </div>
+                </button>
+                <div class="session__footer" *ngIf="option.seats < 5 && option.seats > 0">
+                  <img class="icon--warn" src="/assets/icons/icon-warning.svg" width="16" height="16" alt="" />
+                  <p class="text-micro text-micro--warn">Only {{ option.seats }} Seats Remaining</p>
+                </div>
+                <p class="text-micro" *ngIf="option.seats >= 5">{{ option.seats }} Seats Available</p>
+                <p class="text-micro" *ngIf="option.seats === 0">Fully Booked</p>
+              </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="price" aria-labelledby="price-heading">
+            <h3 id="price-heading" class="visually-hidden">Price and enrollment</h3>
+            <div class="price__inner">
+              <div class="price__top">
+                <div class="price__total-row">
+                  <span class="heading-4 label">Total Price</span>
+                  <span class="amount" [attr.aria-label]="'Total price ' + totalPrice() + ' dollars'">${{ totalPrice() }}</span>
+                </div>
+                <div class="price__breakdown">
+                  <div class="price__line">
+                    <span class="label">Base Price</span>
+                    <span class="value">+ ${{ item.basePrice }}</span>
+                  </div>
+                  <div class="price__line">
+                    <span class="label">Session Type</span>
+                    <span class="value">{{ selectedSessionType()?.modifier ? '+ $' + selectedSessionType()!.modifier : '+ $0' }}</span>
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn-enroll"
+                [class.ready]="canSubmitEnrollment()"
+                [disabled]="!canSubmitEnrollment()"
+                (click)="enroll()"
+              >Enroll Now</button>
+              <p class="enroll-notice" *ngIf="enrollNotice() as notice" role="alert">{{ notice }}</p>
+            </div>
+          </section>
+        </aside>
+
+        <!-- ENROLLED -->
+        <aside class="schedule" *ngIf="enrollment() as enr" aria-label="Your enrollment">
+          <ng-container *ngIf="enr.progress === 100; else enrolledProgressTpl">
+            <section class="cd-enrolled-complete" aria-label="Progress and rating">
+              <div class="cd-enrolled-complete__card">
+                <div class="cd-enrolled-complete__top">
+                  <span class="cd-enrolled-complete__badge">Completed</span>
+
+                  <div class="cd-enrolled-complete__rows">
+                    <div class="cd-enrolled-complete__row">
+                      <svg class="cd-enrolled-complete__ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="2" stroke="#525252" stroke-width="1.5" />
+                        <path d="M3 9.5H21" stroke="#525252" stroke-width="1.5" />
+                        <circle cx="8" cy="13" r="1" fill="#525252" />
+                        <circle cx="12" cy="13" r="1" fill="#525252" />
+                        <circle cx="16" cy="13" r="1" fill="#525252" />
+                      </svg>
+                      <span class="cd-enrolled-complete__row-text">{{ enrolledScheduleLabel() }}</span>
+                    </div>
+
+                    <div class="cd-enrolled-complete__row">
+                      <svg class="cd-enrolled-complete__ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" stroke="#525252" stroke-width="1.5" />
+                        <path d="M12 7V12L15 14" stroke="#525252" stroke-width="1.5" stroke-linecap="round" />
+                      </svg>
+                      <span class="cd-enrolled-complete__row-text">{{ enrolledTimeLabel() }}</span>
+                    </div>
+
+                    <div class="cd-enrolled-complete__row">
+                      <svg class="cd-enrolled-complete__ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="4" y="6" width="16" height="12" rx="1.5" stroke="#525252" stroke-width="1.5" />
+                        <path d="M8 18H16" stroke="#525252" stroke-width="1.5" stroke-linecap="round" />
+                      </svg>
+                      <span class="cd-enrolled-complete__row-text">{{ enrolledSessionTypeLabel() }}</span>
+                    </div>
+
+                    <div class="cd-enrolled-complete__row">
+                      <svg class="cd-enrolled-complete__ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                          d="M12 21C12 21 19 16.5 19 11C19 7.13401 15.866 4 12 4C8.13401 4 5 7.13401 5 11C5 16.5 12 21 12 21Z"
+                          stroke="#525252"
+                          stroke-width="1.5"
+                          stroke-linejoin="round"
+                        />
+                        <circle cx="12" cy="11" r="2.5" stroke="#525252" stroke-width="1.5" />
+                      </svg>
+                      <span class="cd-enrolled-complete__row-text">{{ enrolledLocationLabel() }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="cd-enrolled-complete__bottom">
+                  <div class="cd-enrolled-complete__meter">
+                    <span class="cd-enrolled-complete__pct">{{ enr.progress }}% Complete</span>
+                    <div
+                      class="cd-enrolled-complete__bar"
+                      role="progressbar"
+                      [attr.aria-valuenow]="enr.progress"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                    >
+                      <div class="cd-enrolled-complete__bar-fill" [style.width.%]="enr.progress"></div>
+                    </div>
+                  </div>
+
+                  <p class="cd-enrolled-complete__done">Course Completed! 🎉</p>
+
+                  <button type="button" class="cd-retake-btn" (click)="retakeCourse()">
+                    Retake Course
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path
+                        d="M4 12C4 16.4183 7.58172 20 12 20C15.7493 20 18.8765 17.1347 19.7541 13.5M20 12C20 7.58172 16.4183 4 12 4C8.25072 4 5.12353 6.86533 4.24594 10.5M4 4V10H10M20 20V14H14"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="cd-rating-card" *ngIf="showRatingPrompt()">
+                <button type="button" class="cd-rating-card__dismiss" aria-label="Dismiss rating prompt" (click)="dismissRatingPrompt()">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M18 6L6 18M6 6L18 18" stroke="#525252" stroke-width="1.5" stroke-linecap="round" />
+                  </svg>
+                </button>
+                <p class="cd-rating-card__title">Rate your experience</p>
+                <div class="cd-rating-card__stars" role="radiogroup" aria-label="Rate your experience">
+                  <button
+                    type="button"
+                    class="cd-rating-star-btn"
+                    *ngFor="let star of [1, 2, 3, 4, 5]"
+                    [class.is-active]="star <= selectedRating()"
+                    [attr.aria-label]="star + ' star' + (star > 1 ? 's' : '')"
+                    [attr.aria-checked]="selectedRating() === star"
+                    role="radio"
+                    [disabled]="reviewSubmitting() || reviewSubmitted()"
+                    (click)="setRating(star)"
+                  >
+                    <svg width="30" height="30" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                      <path d="M9 1.5L11.2 6.2L16.2 6.9L12.6 10.4L13.5 15.4L9 12.8L4.5 15.4L5.4 10.4L1.8 6.9L6.8 6.2L9 1.5Z" />
+                    </svg>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="cd-rating-card__submit"
+                  [disabled]="reviewSubmitting() || reviewSubmitted()"
+                  (click)="submitReview()"
+                >
+                  {{ reviewSubmitted() ? 'Review Submitted' : (reviewSubmitting() ? 'Submitting...' : 'Submit Review') }}
+                </button>
+                <p class="cd-rating-card__message" *ngIf="reviewMessage() as msg">{{ msg }}</p>
+              </div>
+            </section>
+          </ng-container>
+
+          <ng-template #enrolledProgressTpl>
+            <section class="price enrolled-price">
+              <div class="price__inner">
+                <div class="price__top">
+                  <div class="price__total-row">
+                    <span class="heading-4 label">Your Progress</span>
+                    <span class="amount">{{ enr.progress }}%</span>
+                  </div>
+                  <div class="bar"><span [style.width.%]="enr.progress"></span></div>
+                  <div class="price__line">
+                    <span class="label">Session Type</span>
+                    <span class="value">{{ enr.sessionType }}</span>
+                  </div>
+                  <div class="price__line">
+                    <span class="label">Final Price</span>
+                    <span class="value">${{ enr.finalPrice }}</span>
+                  </div>
+                </div>
+                <button type="button" class="btn-enroll ready" (click)="completeCourse()">Complete Course</button>
+                <p class="enroll-notice" *ngIf="enrollNotice() as notice" role="alert">{{ notice }}</p>
+              </div>
+            </section>
+          </ng-template>
+        </aside>
+
+        <ng-template #selectWeeklyHint>
+          <p class="hint">Choose a weekly schedule first.</p>
+        </ng-template>
+        <ng-template #selectTimeHint>
+          <p class="hint">Choose a time slot to see session types.</p>
+        </ng-template>
+
+      </aside><!-- cd-sidebar -->
+    </div><!-- cd-layout -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="cd-footer">
+    <div class="cd-footer__inner">
+      <div class="cd-footer__top">
+        <div class="cd-footer__brand">
+          <div class="cd-footer__brand-row">
+            <img class="cd-footer__logo" src="/assets/dashboard/logo.svg" width="48" height="48" alt="" />
+            <span class="cd-footer__name">Bootcamp</span>
+          </div>
+          <p class="cd-footer__tagline">Your learning journey starts here!<br />Browse courses to get started.</p>
+          <div class="cd-footer__social" aria-label="Social links">
+            <a href="#" aria-label="Facebook">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M13.5 22v-8.33h2.33l.35-2.91H13.5V9.08c0-.84.24-1.41 1.47-1.41h1.57V5.09c-.27 0-1.2-.09-2.28-.09-2.26 0-3.8 1.38-3.8 3.91v2.21H8v2.91h2.46V22h3.04Z"/>
+              </svg>
+            </a>
+            <a href="#" aria-label="Twitter">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.9 3.5h3.4l-7.4 8.5L23.5 20.5h-6.7l-5.3-6.9-6 6.9H2.2l7.9-9.1L2.5 3.5h6.9l4.8 6.3 5.7-6.3Z"/>
+              </svg>
+            </a>
+            <a href="#" aria-label="Instagram">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm5 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9ZM18 7.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/>
+              </svg>
+            </a>
+            <a href="#" aria-label="LinkedIn">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M6.5 8.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM4 20.5h5V10H4v10.5ZM13 20.5h5v-5.8c0-3.1 2-3.4 2.7-3.4 1 0 1.8.7 1.8 2.5V20.5H22v-6.1c0-3.9-2.1-5.7-4.9-5.7-2.3 0-3.3 1.3-3.9 2.2V10H13v10.5Z"/>
+              </svg>
+            </a>
+            <a href="#" aria-label="YouTube">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.8 8.2s-.2-1.4-.8-2c-.8-.8-1.6-.8-2-1-1.7-.1-8.5-.1-8.5-.1s-6.8 0-8.5.1c-.4 0-1.2 0-2 1-.6.6-.8 2-.8 2S2 9.9 2 11.6v1.7c0 1.7.2 3.4.2 3.4s.2 1.4.8 2c.8.8 1.8.8 2.3.9 1.7.1 8.4.1 8.4.1s6.8 0 8.5-.1c.4 0 1.2 0 2-1 .6-.6.8-2 .8-2s.2-1.7.2-3.4v-1.7c0-1.7-.2-3.4-.2-3.4ZM10 14.9V8.9l5.2 3-5.2 3Z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+        <div class="cd-footer__cols">
+          <div class="cd-footer__col">
+            <h3>Explore</h3>
+            <ul>
+              <li><a routerLink="/catalog">Browse Courses</a></li>
+              <li *ngIf="state.isAuthorized()"><a routerLink="/">Dashboard</a></li>
+            </ul>
+          </div>
+          <div class="cd-footer__col">
+            <h3>Account</h3>
+            <ul *ngIf="state.isAuthorized()">
+              <li><a routerLink="/profile">My Profile</a></li>
+            </ul>
+            <ul *ngIf="!state.isAuthorized()">
+              <li><button type="button" class="footer-link-btn" (click)="openSignup()">Sign Up</button></li>
+              <li><button type="button" class="footer-link-btn" (click)="openLogin()">Log In</button></li>
+            </ul>
+          </div>
+          <div class="cd-footer__col cd-footer__contact">
+            <h3>Contact</h3>
+            <ul>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 6h16v12H4V6zm2 2v8h12V8H6z" stroke="#666" stroke-width="1.5"/>
+                </svg>
+                <a href="mailto:contact@company.com">contact@company.com</a>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6.6 4h10.8c.88 0 1.6.72 1.6 1.6v12.8c0 .88-.72 1.6-1.6 1.6H6.6c-.88 0-1.6-.72-1.6-1.6V5.6c0-.88.72-1.6 1.6-1.6z" stroke="#666" stroke-width="1.5"/>
+                </svg>
+                <a href="tel:+995555111222">(+995) 555 111 222</a>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 21s7-4.5 7-11a7 7 0 10-14 0c0 6.5 7 11 7 11z" stroke="#666" stroke-width="1.5"/>
+                  <circle cx="12" cy="10" r="2" fill="#666"/>
+                </svg>
+                <span>Aghmashenebeli St.115</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="cd-footer__bottom">
+        <span>Copyright © 2026 Redberry International</span>
+        <span>All Rights Reserved | Terms and Conditions | Privacy Policy</span>
+      </div>
+    </div>
+  </footer>
+</div><!-- cd-page -->
+
+<div class="conflict" *ngIf="showConflictModal()">
+  <div class="conflict-card">
+    <p>{{ conflictText() }}</p>
+    <p>Are you sure you want to continue?</p>
+    <div class="actions">
+      <button type="button" (click)="showConflictModal.set(false)">Cancel</button>
+      <button type="button" (click)="showConflictModal.set(false); enroll(true)">Continue Anyway</button>
+    </div>
+  </div>
+</div>
+
+<div class="conflict" *ngIf="showCompletionModal()">
+  <div class="conflict-card">
+    <p>{{ completionMessage() }}</p>
+    <div class="actions">
+      <button type="button" (click)="closeCompletionModal()">OK</button>
+    </div>
+  </div>
+</div>

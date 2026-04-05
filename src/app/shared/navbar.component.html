@@ -1,0 +1,155 @@
+<header class="header">
+  <div class="header__in">
+    <a routerLink="/" class="header__logo" aria-label="Redberry home">
+      <img src="/assets/landing/logo.svg" width="29" height="30" alt="Redberry Bootcamp" />
+    </a>
+
+    <div class="header__right">
+      <nav class="header__nav" aria-label="Primary">
+        <a
+          #catalogActive="routerLinkActive"
+          class="nav-item"
+          routerLink="/catalog"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          [attr.aria-current]="catalogActive.isActive ? 'page' : null"
+        >
+          <img src="/assets/landing/nav-sparkle.svg" width="26" height="26" alt="" />
+          <span>Browse Courses</span>
+        </a>
+
+        <button
+          *ngIf="state.isAuthorized()"
+          class="nav-item nav-button"
+          type="button"
+          [class.active]="state.showEnrollSidebar()"
+          [attr.aria-current]="state.showEnrollSidebar() ? 'page' : null"
+          (click)="openEnrollments()"
+        >
+          <img src="/assets/nav-book.svg" width="26" height="26" alt="" />
+          <span>Enrolled Courses</span>
+        </button>
+      </nav>
+
+      <div class="header__profile" *ngIf="state.isAuthorized(); else guestActions">
+        <button class="profile-chip" type="button" (click)="openProfileModal()" aria-label="Open profile edit form">
+          <img
+            class="profile-chip__avatar profile-chip__avatar--img"
+            [src]="state.getProfileAvatar(state.currentUser())"
+            alt="Profile avatar"
+          />
+        </button>
+        <button class="logout-btn" type="button" (click)="logout()">Log out</button>
+      </div>
+
+      <ng-template #guestActions>
+        <div class="header__auth">
+          <button id="openBtn" type="button" class="btn-outline" (click)="openLogin()">Log In</button>
+          <button id="openSignupBtn" type="button" class="btn-primary" (click)="openSignup()">Sign Up</button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</header>
+
+<div
+  class="profile-modal"
+  *ngIf="isProfileModalOpen() && state.currentUser() as user"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="profile-modal-title"
+  (click)="onProfileOverlayClick($event)"
+>
+  <section class="profile-modal__card">
+    <header class="profile-modal__head">
+      <div>
+        <h2 id="profile-modal-title">Profile</h2>
+      </div>
+      <button class="profile-modal__close" type="button" (click)="closeProfileModal()" aria-label="Close profile form">
+        ×
+      </button>
+    </header>
+
+    <div
+      *ngIf="profileSaveResult() as result"
+      class="profile-modal__message"
+      [class.profile-modal__message--ok]="result.ok"
+      [class.profile-modal__message--error]="!result.ok"
+      role="alert"
+    >
+      {{ result.message }}
+    </div>
+
+    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+      <div class="profile-modal__identity">
+        <div class="profile-modal__identity-avatar-block">
+          <div class="profile-modal__identity-avatar-wrap">
+            <img
+              class="profile-modal__identity-avatar"
+              [src]="avatarPreview() || state.getProfileAvatar(user)"
+              alt="Current profile avatar"
+            />
+          </div>
+          <span
+            class="profile-modal__avatar-status"
+            [class.profile-modal__avatar-status--complete]="state.isProfileComplete(user)"
+            [class.profile-modal__avatar-status--incomplete]="!state.isProfileComplete(user)"
+            aria-hidden="true"
+          ></span>
+        </div>
+        <div class="profile-modal__identity-meta">
+          <strong>{{ user.username }}</strong>
+          <span
+            class="profile-status"
+            [class.profile-status--complete]="state.isProfileComplete(user)"
+            [class.profile-status--incomplete]="!state.isProfileComplete(user)"
+          >
+            {{ state.isProfileComplete(user) ? 'Profile is Complete' : 'Incomplete Profile' }}
+          </span>
+        </div>
+      </div>
+
+      <label class="profile-field">
+        <span>Full Name</span>
+        <input type="text" formControlName="fullName" placeholder="Enter your full name" />
+        <small class="profile-field__error" *ngIf="profileForm.controls.fullName.touched && profileForm.controls.fullName.invalid">
+          Full name must be between 3 and 50 characters.
+        </small>
+      </label>
+
+      <label class="profile-field">
+        <span>Email</span>
+        <input type="email" [value]="user.email" disabled />
+      </label>
+
+      <div class="profile-field-row">
+        <label class="profile-field">
+          <span>Mobile Number</span>
+          <input type="text" formControlName="mobileNumber" placeholder="5XX XXX XXX" />
+          <small class="profile-field__error" *ngIf="profileForm.controls.mobileNumber.touched && profileForm.controls.mobileNumber.invalid">
+            Enter a valid Georgian mobile number.
+          </small>
+        </label>
+
+        <label class="profile-field">
+          <span>Age</span>
+          <input type="number" formControlName="age" min="16" max="120" />
+          <small class="profile-field__error" *ngIf="profileForm.controls.age.touched && profileForm.controls.age.invalid">
+            Age must be between 16 and 120.
+          </small>
+        </label>
+      </div>
+
+      <div class="profile-avatar-edit">
+        <label class="profile-avatar-edit__control">
+          <span>Upload Avatar</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onAvatarUpload($event)" />
+        </label>
+      </div>
+
+      <div class="profile-modal__actions">
+        <button class="btn-primary" type="submit" [disabled]="profileForm.invalid">Update Profile</button>
+      </div>
+    </form>
+  </section>
+</div>

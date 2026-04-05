@@ -1,0 +1,8 @@
+{
+  "/api": {
+    "target": "https://api.redclass.redberryinternship.ge",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  }
+}

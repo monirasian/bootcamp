@@ -1,0 +1,8 @@
+<div class="app-shell" [class.authorized]="state.isAuthorized()" [class.guest]="!state.isAuthorized()">
+	<app-navbar></app-navbar>
+	<main class="app-content">
+		<router-outlet></router-outlet>
+	</main>
+	<app-auth-modal></app-auth-modal>
+	<app-enrolled-sidebar></app-enrolled-sidebar>
+</div>
